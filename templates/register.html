@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원가입 - VeriCheck</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .register-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #333;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #aaa;
+        }
+
+        .form-group input.valid {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+
+        .form-group input.invalid {
+            border-color: #dc3545;
+            background: #fff8f8;
+        }
+
+        .check-button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .check-button:hover {
+            background: #5a6fd8;
+        }
+
+        .check-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .validation-message {
+            font-size: 12px;
+            margin-top: 5px;
+            min-height: 16px;
+        }
+
+        .validation-message.success {
+            color: #28a745;
+        }
+
+        .validation-message.error {
+            color: #dc3545;
+        }
+
+        .error-message {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .password-requirements {
+            background: #f8f9fa;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+            color: #666;
+        }
+
+        .requirement:last-child {
+            margin-bottom: 0;
+        }
+
+        .requirement.met {
+            color: #28a745;
+        }
+
+        .requirement::before {
+            content: '✗';
+            margin-right: 8px;
+            color: #dc3545;
+        }
+
+        .requirement.met::before {
+            content: '✓';
+            color: #28a745;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .register-btn:active {
+            transform: translateY(0);
+        }
+
+        .register-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e1e8ed;
+            z-index: 1;
+        }
+
+        .divider span {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 0 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-link {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px solid #e1e8ed;
+            transition: all 0.3s ease;
+        }
+
+        .login-link:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .login-link a:hover {
+            color: #764ba2;
+        }
+
+        .loading {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff33;
+            border-top: 2px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            text-align: center;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .register-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            .logo h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="logo">
+            <h1>뉴스 신뢰도 검증 플랫폼</h1>
+            <p>새로운 계정을 만들어보세요</p>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            🎉 회원가입이 완료되었습니다! 3초 후 로그인 페이지로 이동합니다.
+        </div>
+
+        <form id="registerForm">
+            <div class="error-message" id="errorMessage">
+                모든 필수 항목을 올바르게 입력해주세요.
+            </div>
+
+            <div class="form-group">
+                <label for="full_name">이름 *</label>
+                <input 
+                    type="text" 
+                    id="full_name" 
+                    name="full_name" 
+                    placeholder="실명을 입력하세요"
+                    required
+                >
+                <div class="validation-message" id="nameMessage"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="username">아이디 *</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    placeholder="4-20자의 영문, 숫자 조합"
+                    required
+                >
+                <button type="button" class="check-button" id="checkUsernameBtn">중복확인</button>
+                <div class="validation-message" id="usernameMessage"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">이메일 *</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    placeholder="example@naver.com"
+                    required
+                >
+                <button type="button" class="check-button" id="checkEmailBtn">중복확인</button>
+                <div class="validation-message" id="emailMessage"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">비밀번호 *</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    placeholder="안전한 비밀번호를 설정하세요"
+                    required
+                >
+                <div class="password-requirements" id="passwordRequirements">
+                    <div class="requirement" id="lengthReq">8자 이상</div>
+                    <div class="requirement" id="upperReq">대문자 포함</div>
+                    <div class="requirement" id="lowerReq">소문자 포함</div>
+                    <div class="requirement" id="numberReq">숫자 포함</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">비밀번호 확인 *</label>
+                <input 
+                    type="password" 
+                    id="confirmPassword" 
+                    name="confirmPassword" 
+                    placeholder="비밀번호를 다시 입력하세요"
+                    required
+                >
+                <div class="validation-message" id="confirmPasswordMessage"></div>
+            </div>
+
+            <button type="submit" class="register-btn" id="registerBtn">
+                <span class="loading" id="loading"></span>
+                <span id="btnText">가입하기</span>
+            </button>
+        </form>
+
+        <div class="divider">
+            <span>또는</span>
+        </div>
+
+        <div class="login-link">
+            <a href="/login">이미 계정이 있으신가요? 로그인하기</a>
+        </div>
+    </div>
+
+    <script>
+        const registerForm = document.getElementById('registerForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const registerBtn = document.getElementById('registerBtn');
+        const loading = document.getElementById('loading');
+        const btnText = document.getElementById('btnText');
+
+        // 입력 필드들 - DB 컬럼명과 일치하도록 수정
+        const fullNameInput = document.getElementById('full_name');
+        const usernameInput = document.getElementById('username');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+
+        // 메시지 요소들
+        const nameMessage = document.getElementById('nameMessage');
+        const usernameMessage = document.getElementById('usernameMessage');
+        const emailMessage = document.getElementById('emailMessage');
+        const confirmPasswordMessage = document.getElementById('confirmPasswordMessage');
+
+        // 중복확인 버튼들
+        const checkUsernameBtn = document.getElementById('checkUsernameBtn');
+        const checkEmailBtn = document.getElementById('checkEmailBtn');
+
+        // 검증 상태
+        let validationStatus = {
+            name: false,
+            username: false,
+            email: false,
+            password: false,
+            confirmPassword: false,
+            usernameChecked: false,
+            emailChecked: false
+        };
+
+        // 에러 메시지 함수
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+
+        function hideError() {
+            errorMessage.classList.remove('show');
+        }
+
+        function showSuccess() {
+            successMessage.classList.add('show');
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 3000);
+        }
+
+        // 로딩 상태 설정
+        function setLoading(isLoading) {
+            if (isLoading) {
+                loading.style.display = 'inline-block';
+                btnText.textContent = '가입 처리 중...';
+                registerBtn.disabled = true;
+            } else {
+                loading.style.display = 'none';
+                btnText.textContent = '가입하기';
+                registerBtn.disabled = false;
+            }
+        }
+
+        // 이름 검증
+        fullNameInput.addEventListener('input', function() {
+            const name = this.value.trim();
+            if (name.length < 2) {
+                nameMessage.textContent = '이름은 2자 이상이어야 합니다.';
+                nameMessage.className = 'validation-message error';
+                this.className = 'invalid';
+                validationStatus.name = false;
+            } else if (!/^[가-힣a-zA-Z\s]+$/.test(name)) {
+                nameMessage.textContent = '한글 또는 영문만 입력가능합니다.';
+                nameMessage.className = 'validation-message error';
+                this.className = 'invalid';
+                validationStatus.name = false;
+            } else {
+                nameMessage.textContent = '사용 가능한 이름입니다.';
+                nameMessage.className = 'validation-message success';
+                this.className = 'valid';
+                validationStatus.name = true;
+            }
+            hideError();
+        });
+
+        // 아이디 검증
+        usernameInput.addEventListener('input', function() {
+            const username = this.value.trim();
+            validationStatus.usernameChecked = false;
+            
+            if (username.length < 4 || username.length > 20) {
+                usernameMessage.textContent = '아이디는 4-20자여야 합니다.';
+                usernameMessage.className = 'validation-message error';
+                this.className = 'invalid';
+                validationStatus.username = false;
+            } else if (!/^[a-zA-Z0-9]+$/.test(username)) {
+                usernameMessage.textContent = '영문과 숫자만 사용가능합니다.';
+                usernameMessage.className = 'validation-message error';
+                this.className = 'invalid';
+                validationStatus.username = false;
+            } else {
+                usernameMessage.textContent = '중복확인을 진행해주세요.';
+                usernameMessage.className = 'validation-message';
+                this.className = '';
+                validationStatus.username = false;
+            }
+            hideError();
+        });
+
+        // 아이디 중복확인 - 실제 서버 API 호출
+        checkUsernameBtn.addEventListener('click', async function() {
+            const username = usernameInput.value.trim();
+            if (!username || username.length < 4 || username.length > 20 || !/^[a-zA-Z0-9]+$/.test(username)) {
+                showError('올바른 아이디를 입력해주세요.');
+                return;
+            }
+
+            this.disabled = true;
+            this.textContent = '확인중...';
+
+            try {
+                // 실제 백엔드 API 호출
+                const response = await fetch('/api/check-username', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username: username })
+                });
+
+                const data = await response.json();
+
+                if (data.exists) {
+                    usernameMessage.textContent = '이미 사용중인 아이디입니다.';
+                    usernameMessage.className = 'validation-message error';
+                    usernameInput.className = 'invalid';
+                    validationStatus.username = false;
+                    validationStatus.usernameChecked = false;
+                } else {
+                    usernameMessage.textContent = '✓ 사용 가능한 아이디입니다.';
+                    usernameMessage.className = 'validation-message success';
+                    usernameInput.className = 'valid';
+                    validationStatus.username = true;
+                    validationStatus.usernameChecked = true;
+                }
+            } catch (error) {
+                console.error('아이디 중복확인 오류:', error);
+                showError('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+            } finally {
+                this.disabled = false;
+                this.textContent = '중복확인';
+            }
+        });
+
+        // 이메일 검증
+        emailInput.addEventListener('input', function() {
+            const email = this.value.trim();
+            validationStatus.emailChecked = false;
+            
+            if (!email) {
+                emailMessage.textContent = '';
+                this.className = '';
+                validationStatus.email = false;
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                emailMessage.textContent = '올바른 이메일 형식이 아닙니다.';
+                emailMessage.className = 'validation-message error';
+                this.className = 'invalid';
+                validationStatus.email = false;
+            } else {
+                emailMessage.textContent = '중복확인을 진행해주세요.';
+                emailMessage.className = 'validation-message';
+                this.className = '';
+                validationStatus.email = false;
+            }
+            hideError();
+        });
+
+        // 이메일 중복확인 - 실제 서버 API 호출
+        checkEmailBtn.addEventListener('click', async function() {
+            const email = emailInput.value.trim();
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showError('올바른 이메일을 입력해주세요.');
+                return;
+            }
+
+            this.disabled = true;
+            this.textContent = '확인중...';
+
+            try {
+                // 실제 백엔드 API 호출
+                const response = await fetch('/api/check-email', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email: email })
+                });
+
+                const data = await response.json();
+
+                if (data.exists) {
+                    emailMessage.textContent = '이미 사용중인 이메일입니다.';
+                    emailMessage.className = 'validation-message error';
+                    emailInput.className = 'invalid';
+                    validationStatus.email = false;
+                    validationStatus.emailChecked = false;
+                } else {
+                    emailMessage.textContent = '✓ 사용 가능한 이메일입니다.';
+                    emailMessage.className = 'validation-message success';
+                    emailInput.className = 'valid';
+                    validationStatus.email = true;
+                    validationStatus.emailChecked = true;
+                }
+            } catch (error) {
+                console.error('이메일 중복확인 오류:', error);
+                showError('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+            } finally {
+                this.disabled = false;
+                this.textContent = '중복확인';
+            }
+        });
+
+        // 비밀번호 요구사항 체크
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            
+            // 요구사항 체크
+            const requirements = {
+                length: password.length >= 8,
+                upper: /[A-Z]/.test(password),
+                lower: /[a-z]/.test(password),
+                number: /\d/.test(password)
+            };
+
+            // UI 업데이트
+            document.getElementById('lengthReq').classList.toggle('met', requirements.length);
+            document.getElementById('upperReq').classList.toggle('met', requirements.upper);
+            document.getElementById('lowerReq').classList.toggle('met', requirements.lower);
+            document.getElementById('numberReq').classList.toggle('met', requirements.number);
+
+            // 전체 유효성 검사
+            const isValid = Object.values(requirements).every(req => req);
+            validationStatus.password = isValid;
+            
+            if (password.length > 0) {
+                this.className = isValid ? 'valid' : 'invalid';
+            } else {
+                this.className = '';
+            }
+
+            // 비밀번호 확인 재검증
+            if (confirmPasswordInput.value) {
+                validateConfirmPassword();
+            }
+            
+            hideError();
+        });
+
+        // 비밀번호 확인 검증
+        function validateConfirmPassword() {
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            
+            if (!confirmPassword) {
+                confirmPasswordMessage.textContent = '';
+                confirmPasswordInput.className = '';
+                validationStatus.confirmPassword = false;
+            } else if (password !== confirmPassword) {
+                confirmPasswordMessage.textContent = '비밀번호가 일치하지 않습니다.';
+                confirmPasswordMessage.className = 'validation-message error';
+                confirmPasswordInput.className = 'invalid';
+                validationStatus.confirmPassword = false;
+            } else {
+                confirmPasswordMessage.textContent = '✓ 비밀번호가 일치합니다.';
+                confirmPasswordMessage.className = 'validation-message success';
+                confirmPasswordInput.className = 'valid';
+                validationStatus.confirmPassword = true;
+            }
+        }
+
+        confirmPasswordInput.addEventListener('input', validateConfirmPassword);
+
+        // 폼 제출 처리 - 실제 DB에 저장
+        registerForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // 전체 유효성 검사
+            const allValid = Object.values(validationStatus).every(status => status === true);
+            
+            if (!allValid) {
+                if (!validationStatus.usernameChecked) {
+                    showError('아이디 중복확인을 완료해주세요.');
+                } else if (!validationStatus.emailChecked) {
+                    showError('이메일 중복확인을 완료해주세요.');
+                } else {
+                    showError('모든 필수 항목을 올바르게 입력해주세요.');
+                }
+                return;
+            }
+
+            setLoading(true);
+            hideError();
+
+            try {
+                // 실제 회원가입 API 호출
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: usernameInput.value.trim(),
+                        password: passwordInput.value,
+                        full_name: fullNameInput.value.trim(),
+                        email: emailInput.value.trim()
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    setLoading(false);
+                    showSuccess();
+                    
+                    // 폼 숨기기
+                    registerForm.style.display = 'none';
+                    document.querySelector('.divider').style.display = 'none';
+                    document.querySelector('.login-link').style.display = 'none';
+                } else {
+                    setLoading(false);
+                    showError(data.message || '회원가입에 실패했습니다. 다시 시도해주세요.');
+                }
+            } catch (error) {
+                console.error('회원가입 오류:', error);
+                setLoading(false);
+                showError('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+            }
+        });
+
+        // 페이지 로드 시 첫 번째 입력 필드에 포커스
+        window.addEventListener('load', function() {
+            fullNameInput.focus();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+*.db
+*.pt
+*.index
+faiss_index/news_metadata.csv
+__pycache__/
+*.pyc
+.env

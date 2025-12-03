@@ -1,0 +1,963 @@
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>검증 결과</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            text-decoration: none;
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header h1 {
+            color: #333;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .card.delay-1 {
+            animation-delay: 0.1s;
+            animation-fill-mode: both;
+        }
+
+        .card.delay-2 {
+            animation-delay: 0.2s;
+            animation-fill-mode: both;
+        }
+
+        /* 신뢰도 결과 카드 */
+        .trust-result {
+            text-align: center;
+            padding: 50px 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trust-result::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.3));
+            border-radius: 20px;
+        }
+
+        .trust-result.reliable {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+            box-shadow: 0 15px 35px rgba(40, 167, 69, 0.2);
+        }
+
+        .trust-result.suspicious {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border: 2px solid #ffc107;
+            box-shadow: 0 15px 35px rgba(255, 193, 7, 0.2);
+        }
+
+        .trust-result.unreliable {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border: 2px solid #dc3545;
+            box-shadow: 0 15px 35px rgba(220, 53, 69, 0.2);
+        }
+
+        .trust-emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        }
+
+        .trust-score {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .trust-score.reliable { color: #28a745; }
+        .trust-score.suspicious { color: #e17701; }
+        .trust-score.unreliable { color: #dc3545; }
+
+        .trust-message {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .trust-description {
+            font-size: 16px;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* AI 분석 카드 */
+        .ai-analysis-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 25px;
+            padding: 0;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+            position: relative;
+        }
+
+        .ai-analysis-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .ai-card-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .ai-card-content {
+            padding: 30px;
+            background: white;
+            color: #333;
+            position: relative;
+            z-index: 1;
+        }
+
+        .llm-explanation {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        .llm-explanation h3 {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            margin-top: 25px;
+        }
+
+        .llm-explanation h3:first-child {
+            margin-top: 0;
+        }
+
+        .llm-explanation p {
+            margin-bottom: 15px;
+        }
+
+        /* 원문 미리보기 개선 */
+        .article-preview {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+            border-left: 4px solid #667eea;
+        }
+
+        .preview-title {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preview-text {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+            max-height: 120px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .preview-text::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: linear-gradient(transparent, #f8f9fa);
+        }
+
+        .view-full-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .view-full-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        /* 원문 팝업 */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .popup-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 20px;
+            padding: 0;
+            max-width: 800px;
+            max-height: 80vh;
+            width: 90%;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        .popup-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .popup-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .popup-body {
+            padding: 30px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .full-article-text {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #333;
+            white-space: pre-line;
+        }
+
+        /* 유사 뉴스 카드 */
+        .similar-news-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dee2e6;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .similar-news-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .similar-news-item:hover {
+            background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%);
+            transform: translateX(5px) translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .similar-news-item:hover::before {
+            opacity: 1;
+        }
+
+        .news-similarity {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .news-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .news-title a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .news-title a:hover {
+            color: #667eea;
+        }
+
+        .news-meta {
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .news-source {
+            font-weight: 500;
+            background: #e9ecef;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        /* 액션 버튼 */
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        /* 로딩 및 에러 */
+        .loading, .error {
+            text-align: center;
+            padding: 60px 40px;
+            font-size: 18px;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .loading {
+            color: #666;
+        }
+
+        .loading::before {
+            content: '🔄';
+            font-size: 48px;
+            display: block;
+            margin-bottom: 20px;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            color: #dc3545;
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border: 2px solid #dc3545;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .card, .ai-analysis-card {
+                padding: 20px;
+            }
+
+            .ai-card-content {
+                padding: 20px;
+            }
+
+            .trust-result {
+                padding: 40px 20px;
+            }
+
+            .trust-score {
+                font-size: 40px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+
+            .popup-content {
+                width: 95%;
+                max-height: 90vh;
+            }
+
+            .popup-body {
+                padding: 20px;
+                max-height: 70vh;
+            }
+        }
+
+        /* 애니메이션 효과 */
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 스크롤바 커스터마이징 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #5a6fd8, #6a4c93);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo"></a>
+            <div class="nav-links">
+                <a href="/detect">뉴스 검증</a>
+                <a href="/profile">프로필</a>
+                <a href="/history">검증 기록</a>
+                <a href="/logout">로그아웃</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="result-header">
+            <h1>🔍 뉴스 검증 결과</h1>
+        </div>
+
+        <div id="loadingSection" class="loading">
+            <h3>분석 결과를 불러오는 중...</h3>
+            <p>잠시만 기다려주세요.</p>
+        </div>
+
+        <div id="errorSection" class="error" style="display: none;">
+            <h3>결과를 불러올 수 없습니다</h3>
+            <p>분석 결과를 찾을 수 없거나 오류가 발생했습니다.</p>
+            <div style="margin-top: 15px;">
+                <a href="/detect" class="btn btn-primary">다시 분석하기</a>
+            </div>
+        </div>
+
+        <div id="resultContent" style="display: none;">
+            <!-- 신뢰도 결과 -->
+            <div class="trust-result" id="trustResult">
+                <div class="trust-emoji" id="trustEmoji">🤔</div>
+                <div class="trust-score" id="trustScore">0%</div>
+                <div class="trust-message" id="trustMessage">분석 중...</div>
+                <div class="trust-description" id="trustDescription">AI가 뉴스의 신뢰성을 분석하고 있습니다.</div>
+            </div>
+
+            <!-- AI 분석 카드 -->
+            <div class="ai-analysis-card delay-1">
+                <div class="ai-card-header">
+                    <div class="card-title">
+                        <span>🤖</span>
+                        AI 전문가 분석
+                        <div class="ai-badge">GPT 분석</div>
+                    </div>
+                </div>
+
+                <div class="ai-card-content">
+                    <div id="llmExplanationContent">
+                        <!-- LLM 해설이 여기에 표시됩니다 -->
+                    </div>
+
+                    <div class="article-preview">
+                        <div class="preview-title">
+                            <span>📄</span>
+                            분석된 원문
+                        </div>
+                        <div class="preview-text" id="articlePreview">
+                            <!-- 원문 미리보기가 여기에 표시됩니다 -->
+                        </div>
+                        <button class="view-full-btn" onclick="openArticlePopup()">
+                            전문 보기
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 유사 뉴스 -->
+            <div class="card delay-2">
+                <div class="card-title">
+                    <span>📰</span>
+                    비교 검증된 관련 뉴스
+                </div>
+
+                <div id="similarNewsList">
+                    <!-- 유사 뉴스들이 동적으로 로드됩니다 -->
+                </div>
+            </div>
+
+            <!-- 액션 버튼 -->
+            <div class="action-buttons">
+                <a href="/detect" class="btn btn-primary">
+                    <span>🔄</span>
+                    다른 뉴스 검증하기
+                </a>
+                <a href="/history" class="btn btn-secondary">
+                    <span>📋</span>
+                    검증 기록 보기
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 원문 팝업 -->
+    <div id="articlePopup" class="popup-overlay" onclick="closeArticlePopup()">
+        <div class="popup-content" onclick="event.stopPropagation()">
+            <div class="popup-header">
+                <div class="popup-title">📄 분석된 원문</div>
+                <button class="close-btn" onclick="closeArticlePopup()">×</button>
+            </div>
+            <div class="popup-body">
+                <div class="full-article-text" id="fullArticleText">
+                    <!-- 전체 원문이 여기에 표시됩니다 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // URL에서 분석 ID 가져오기
+        const hid = location.pathname.split('/').pop();
+        let originalText = '';
+
+        // 원문 팝업 열기
+        function openArticlePopup() {
+            document.getElementById('fullArticleText').textContent = originalText;
+            document.getElementById('articlePopup').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 원문 팝업 닫기
+        function closeArticlePopup() {
+            document.getElementById('articlePopup').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // ESC 키로 팝업 닫기
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeArticlePopup();
+            }
+        });
+
+        // 서버에서 분석 결과 가져오기
+        function loadAnalysisResult() {
+            fetch(`/api/history/${hid}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.ok) {
+                        throw new Error(data.error || '결과를 찾을 수 없습니다.');
+                    }
+                    
+                    const result = data.result;
+                    displayResults(result);
+                })
+                .catch(error => {
+                    console.error('분석 결과 로드 실패:', error);
+                    showError(error.message);
+                });
+        }
+
+        // 결과 표시 함수
+        function displayResults(result) {
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('resultContent').style.display = 'block';
+
+            // 신뢰도 결과 표시
+            displayTrustResult(result.trustScore);
+            
+            // LLM 해설 표시
+            displayLLMExplanation(result);
+
+            // 유사 뉴스 표시
+            displaySimilarNews(result.similar || []);
+        }
+
+        // 신뢰도 결과 표시
+        function displayTrustResult(trustScore) {
+            const trustResult = document.getElementById('trustResult');
+            const trustEmoji = document.getElementById('trustEmoji');
+            const trustScoreElement = document.getElementById('trustScore');
+            const trustMessage = document.getElementById('trustMessage');
+            const trustDescription = document.getElementById('trustDescription');
+
+            // 점수 애니메이션
+            let currentScore = 0;
+            const targetScore = trustScore;
+            const increment = targetScore / 50;
+
+            const interval = setInterval(() => {
+                currentScore += increment;
+                if (currentScore >= targetScore) {
+                    currentScore = targetScore;
+                    clearInterval(interval);
+                }
+                trustScoreElement.textContent = Math.round(currentScore) + '%';
+            }, 40);
+
+            // 신뢰도에 따른 스타일 및 메시지 설정
+            setTimeout(() => {
+                if (trustScore >= 65) {
+                    trustResult.className = 'trust-result reliable';
+                    trustScoreElement.className = 'trust-score reliable';
+                    trustEmoji.textContent = '✅';
+                    trustMessage.textContent = '이 뉴스는 신뢰할 수 있어요!';
+                    trustDescription.textContent = '여러 뉴스와 비교 분석한 결과, 신뢰할 수 있는 정보로 판단됩니다. 하지만 항상 여러 출처를 확인하는 것이 좋습니다.';
+                } else if (trustScore >= 45) {
+                    trustResult.className = 'trust-result suspicious';
+                    trustScoreElement.className = 'trust-score suspicious';
+                    trustEmoji.textContent = '⚠️';
+                    trustMessage.textContent = '주의 깊게 확인이 필요해요';
+                    trustDescription.textContent = '일부 내용이 다른 뉴스와 다르거나 확인이 어려운 부분이 있습니다. 추가 검증을 권장합니다.';
+                } else {
+                    trustResult.className = 'trust-result unreliable';
+                    trustScoreElement.className = 'trust-score unreliable';
+                    trustEmoji.textContent = '❌';
+                    trustMessage.textContent = '신뢰하기 어려운 뉴스예요';
+                    trustDescription.textContent = '다른 신뢰할 수 있는 뉴스들과 상당한 차이가 있어 사실 확인이 필요합니다.';
+                }
+            }, 1000);
+        }
+
+        // LLM 해설 표시
+        function displayLLMExplanation(result) {
+            const llmContent = document.getElementById('llmExplanationContent');
+            const articlePreview = document.getElementById('articlePreview');
+
+            // LLM 해설 표시
+            const llmExplanation = result.llm_explanation;
+            
+            if (llmExplanation && llmExplanation.success) {
+                const explanation = llmExplanation.explanation || '분석 설명을 생성할 수 없습니다.';
+                
+                // 해설을 구조화하여 표시
+                let formattedExplanation = explanation
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/(\d+\.\s)/g, '<br><strong>$1</strong>')
+                    .replace(/\n\n/g, '</p><p>')
+                    .replace(/\n/g, '<br>');
+
+                llmContent.innerHTML = `
+                    <div class="llm-explanation fade-in">
+                        <p>${formattedExplanation}</p>
+                    </div>
+                `;
+            } else {
+                llmContent.innerHTML = `
+                    <div class="llm-explanation">
+                        <p><strong>🔍 기본 분석 결과</strong></p>
+                        <p>AI 해설 생성에 문제가 있어 기본 분석 결과를 표시합니다.</p>
+                        ${result.patterns && result.patterns.length > 0 ? 
+                            `<p><strong>탐지된 패턴:</strong> ${result.patterns.join(', ')}</p>` : 
+                            '<p>특별한 패턴이 탐지되지 않았습니다.</p>'
+                        }
+                    </div>
+                `;
+            }
+
+            // 원문 저장 및 미리보기 표시
+            originalText = result.input?.text || '원문을 찾을 수 없습니다.';
+            
+            // 미리보기는 처음 몇 줄만 표시
+            const previewLength = 200;
+            let previewText = originalText;
+            
+            if (originalText.length > previewLength) {
+                previewText = originalText.substring(0, previewLength) + '...';
+            }
+            
+            articlePreview.textContent = previewText;
+        }
+
+        // 유사 뉴스 표시
+        function displaySimilarNews(similarNews) {
+            const container = document.getElementById('similarNewsList');
+            
+            if (similarNews.length === 0) {
+                container.innerHTML = `
+                    <div class="similar-news-item">
+                        <div class="news-title">비교할 수 있는 관련 뉴스를 찾지 못했습니다</div>
+                        <div class="news-meta">
+                            <span class="news-source">검색 결과 없음</span>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = similarNews.map((news, index) => `
+                <div class="similar-news-item fade-in" style="animation-delay: ${index * 0.1}s;">
+                    <div class="news-similarity">유사도 ${Math.round(news.similarity * 100)}%</div>
+                    <div class="news-title">
+                        ${news.link ? `<a href="${news.link}" target="_blank">${news.title}</a>` : news.title}
+                    </div>
+                    <div class="news-meta">
+                        <span class="news-source">${news.source}</span>
+                        <span>${news.date || ''}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 에러 표시
+        function showError(message) {
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'block';
+            
+            const errorText = document.querySelector('#errorSection p');
+            errorText.textContent = message;
+        }
+
+        // 페이지 로드 시 결과 가져오기
+        window.addEventListener('load', function() {
+            // URL에서 ID 확인
+            if (!hid || hid === 'result') {
+                showError('분석 결과 ID가 올바르지 않습니다.');
+                return;
+            }
+            
+            loadAnalysisResult();
+        });
+    </script>
+</body>
+
+</html>

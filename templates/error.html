@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오류 발생 </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .error-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .error-title {
+            color: #333;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .error-message {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .error-details {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+            border-left: 4px solid #667eea;
+        }
+
+        .error-details h4 {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .error-details ul {
+            color: #666;
+            font-size: 14px;
+            padding-left: 20px;
+        }
+
+        .error-details li {
+            margin-bottom: 5px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .help-section {
+            background: #e8f4fd;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .help-section h4 {
+            color: #17a2b8;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .help-section p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .contact-info {
+            color: #17a2b8;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .contact-info:hover {
+            text-decoration: underline;
+        }
+
+        .error-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .error-selector select {
+            padding: 8px 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 3px;
+            animation: loading 2s ease-in-out infinite;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        .retry-counter {
+            font-size: 14px;
+            color: #666;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 480px) {
+            .error-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            .error-icon {
+                font-size: 60px;
+            }
+            
+            .error-title {
+                font-size: 24px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 280px;
+            }
+            
+            .error-selector {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 20px;
+            }
+        }
+
+        /* 에러 유형별 스타일 */
+        .extraction-error .error-icon { color: #dc3545; }
+        .empty-input .error-icon { color: #ffc107; }
+        .no-results .error-icon { color: #6c757d; }
+        .network-error .error-icon { color: #fd7e14; }
+        .server-error .error-icon { color: #e83e8c; }
+    </style>
+</head>
+<body>
+    <!-- 에러 타입 선택기 (개발/테스트용) -->
+    <div class="error-selector">
+        <select id="errorTypeSelector" onchange="showError(this.value)">
+            <option value="extraction">링크 추출 실패</option>
+            <option value="empty">입력 공란</option>
+            <option value="no-results">결과 없음</option>
+            <option value="network">네트워크 오류</option>
+            <option value="server">서버 오류</option>
+        </select>
+    </div>
+
+    <div class="error-container" id="errorContainer">
+        <!-- 기본적으로 링크 추출 실패 에러를 표시 -->
+        <div id="extraction-error" class="error-content extraction-error">
+            <div class="error-icon">🔗❌</div>
+            <h1 class="error-title">링크에서 본문을 추출할 수 없습니다</h1>
+            <p class="error-message">
+                제공해주신 링크의 내용을 자동으로 가져올 수 없었습니다.<br>
+                사이트 접근 제한이나 기술적 문제로 인해 발생할 수 있습니다.
+            </p>
+            
+            <div class="error-details">
+                <h4>🔍 가능한 원인:</h4>
+                <ul>
+                    <li>사이트에서 크롤링을 차단하고 있을 수 있습니다</li>
+                    <li>로그인이 필요한 페이지이거나 접근 권한이 제한되어 있습니다</li>
+                    <li>링크가 만료되었거나 페이지가 삭제되었습니다</li>
+                    <li>일시적인 서버 오류가 발생했습니다</li>
+                    <li>PDF, 이미지 등 텍스트 추출이 어려운 형식입니다</li>
+                </ul>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="manualInput()">
+                    <span>📝</span>
+                    수동으로 텍스트 입력하기
+                </button>
+                <button class="btn btn-outline" onclick="retryExtraction()">
+                    <span>🔄</span>
+                    다시 시도하기
+                </button>
+                <a href="/detect" class="btn btn-secondary">
+                    <span>🏠</span>
+                    검증 페이지로 돌아가기
+                </a>
+            </div>
+
+            <div class="help-section">
+                <h4>💡 해결 방법</h4>
+                <p>링크 대신 <strong>뉴스 본문을 직접 복사</strong>해서 텍스트 입력 필드에 붙여넣어 주세요.</p>
+                <p>더 정확한 검증을 위해 제목, 본문, 출처 정보를 모두 포함해 주시면 좋습니다.</p>
+            </div>
+        </div>
+
+        <div id="empty-error" class="error-content empty-input" style="display: none;">
+            <div class="error-icon">📝❓</div>
+            <h1 class="error-title">입력 내용이 없습니다</h1>
+            <p class="error-message">
+                검증할 뉴스 링크나 본문 내용을 입력해주세요.<br>
+                정확한 분석을 위해 충분한 정보가 필요합니다.
+            </p>
+            
+            <div class="error-details">
+                <h4>📋 입력 가이드:</h4>
+                <ul>
+                    <li><strong>링크 검증:</strong> 뉴스 기사의 전체 URL을 입력하세요</li>
+                    <li><strong>텍스트 검증:</strong> 최소 50자 이상의 본문 내용을 입력하세요</li>
+                    <li>제목, 본문, 출처 정보를 모두 포함하면 더 정확합니다</li>
+                    <li>이미지나 동영상 설명도 함께 제공해주세요</li>
+                </ul>
+            </div>
+
+            <div class="action-buttons">
+                <a href="/detect" class="btn btn-primary">
+                    <span>✍️</span>
+                    다시 입력하기
+                </a>
+                <button class="btn btn-outline" onclick="showSample()">
+                    <span>📄</span>
+                    샘플 보기
+                </button>
+            </div>
+
+            <div class="help-section">
+                <h4>🎯 검증 팁</h4>
+                <p>좋은 검증 결과를 위해서는 <strong>완전한 정보</strong>가 중요합니다.</p>
+                <p>제목만으로는 정확한 판단이 어려우니 전체 내용을 제공해주세요.</p>
+            </div>
+        </div>
+
+        <div id="no-results-error" class="error-content no-results" style="display: none;">
+            <div class="error-icon">🔍❌</div>
+            <h1 class="error-title">검증 결과를 생성할 수 없습니다</h1>
+            <p class="error-message">
+                제공해주신 내용으로는 신뢰할 만한 검증 결과를 만들 수 없었습니다.<br>
+                더 자세한 정보나 다른 방식으로 다시 시도해주세요.
+            </p>
+            
+            <div class="error-details">
+                <h4>🤔 가능한 이유:</h4>
+                <ul>
+                    <li>입력한 내용이 너무 짧거나 불완전합니다</li>
+                    <li>검증 가능한 사실적 정보가 부족합니다</li>
+                    <li>언어나 주제가 분석 범위를 벗어납니다</li>
+                    <li>개인적 의견이나 주관적 내용이 대부분입니다</li>
+                    <li>관련 데이터베이스에서 비교할 정보가 없습니다</li>
+                </ul>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="improveInput()">
+                    <span>📝</span>
+                    내용 보완하기
+                </button>
+                <button class="btn btn-outline" onclick="tryDifferentContent()">
+                    <span>🔄</span>
+                    다른 내용으로 시도
+                </button>
+                <a href="/contact" class="btn btn-secondary">
+                    <span>🆘</span>
+                    문의하기
+                </a>
+            </div>
+
+            <div class="help-section">
+                <h4>💡 개선 방법</h4>
+                <p><strong>구체적인 사실, 수치, 인용문</strong>을 포함해서 다시 시도해보세요.</p>
+                <p>전체 기사나 보고서의 맥락을 함께 제공하면 더 좋은 결과를 얻을 수 있습니다.</p>
+            </div>
+        </div>
+
+        <div id="network-error" class="error-content network-error" style="display: none;">
+            <div class="error-icon">🌐❌</div>
+            <h1 class="error-title">네트워크 연결 오류</h1>
+            <p class="error-message">
+                인터넷 연결에 문제가 있거나 서버와의 통신이 원활하지 않습니다.<br>
+                잠시 후 다시 시도해주세요.
+            </p>
+            
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            
+            <div class="error-details">
+                <h4>🔧 해결 방법:</h4>
+                <ul>
+                    <li>인터넷 연결 상태를 확인해주세요</li>
+                    <li>브라우저를 새로고침하거나 재시작해보세요</li>
+                    <li>방화벽이나 보안 소프트웨어 설정을 확인해주세요</li>
+                    <li>다른 브라우저로 시도해보세요</li>
+                    <li>잠시 후 다시 접속해보세요</li>
+                </ul>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="retryConnection()">
+                    <span>🔄</span>
+                    연결 재시도
+                </button>
+                <button class="btn btn-outline" onclick="checkStatus()">
+                    <span>📊</span>
+                    서비스 상태 확인
+                </button>
+            </div>
+
+            <div class="retry-counter">
+                재시도 <span id="retryCount">0</span>/3
+            </div>
+        </div>
+
+        <div id="server-error" class="error-content server-error" style="display: none;">
+            <div class="error-icon">⚙️❌</div>
+            <h1 class="error-title">서버 오류가 발생했습니다</h1>
+            <p class="error-message">
+                일시적인 서버 문제로 요청을 처리할 수 없습니다.<br>
+                불편을 드려 죄송합니다. 빠른 시일 내에 해결하겠습니다.
+            </p>
+            
+            <div class="error-details">
+                <h4>🛠️ 조치 사항:</h4>
+                <ul>
+                    <li>개발팀에 자동으로 오류 보고가 전송되었습니다</li>
+                    <li>보통 5-10분 내에 문제가 해결됩니다</li>
+                    <li>지속적인 문제 발생 시 고객센터에 문의해주세요</li>
+                    <li>중요한 검증이라면 나중에 다시 시도해주세요</li>
+                </ul>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="reportIssue()">
+                    <span>📧</span>
+                    문제 신고하기
+                </button>
+                <a href="/detect" class="btn btn-outline">
+                    <span>🏠</span>
+                    처음으로 돌아가기
+                </a>
+            </div>
+
+            <div class="help-section">
+                <h4>📞 고객 지원</h4>
+                <p>긴급한 문의사항이 있으시면 언제든 연락해주세요.</p>
+                <p>이메일: <a href="mailto:support@vericheck.com" class="contact-info">support@vericheck.com</a></p>
+                <p>전화: <a href="tel:1588-1234" class="contact-info">1588-1234</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let retryCount = 0;
+        const maxRetries = 3;
+
+        // 에러 타입 전환 함수
+        function showError(errorType) {
+            // 모든 에러 콘텐츠 숨기기
+            const errorContents = document.querySelectorAll('.error-content');
+            errorContents.forEach(content => content.style.display = 'none');
+            
+            // 선택된 에러 타입 표시
+            const selectedError = document.getElementById(errorType + '-error');
+            if (selectedError) {
+                selectedError.style.display = 'block';
+            }
+            
+            // 에러 컨테이너 클래스 업데이트
+            const container = document.getElementById('errorContainer');
+            container.className = 'error-container ' + errorType + '-error';
+            
+            // 특정 에러에 대한 추가 처리
+            if (errorType === 'network') {
+                retryCount = 0;
+                updateRetryCounter();
+            }
+        }
+
+        // 수동 텍스트 입력으로 전환
+        function manualInput() {
+            // 실제로는 /detect 페이지로 이동하면서 텍스트 탭을 활성화
+            window.location.href = '/detect?tab=text&message=링크 대신 텍스트를 직접 입력해주세요';
+        }
+
+        // 링크 추출 재시도
+        function retryExtraction() {
+            // 실제로는 원래 링크로 다시 요청
+            alert('링크 추출을 다시 시도합니다...');
+            setTimeout(() => {
+                // 시뮬레이션: 때로는 성공, 때로는 실패
+                if (Math.random() > 0.5) {
+                    alert('추출에 성공했습니다! 검증을 진행합니다.');
+                    window.location.href = '/result?success=retry';
+                } else {
+                    alert('여전히 추출에 실패했습니다. 텍스트 입력을 권장합니다.');
+                }
+            }, 2000);
+        }
+
+        // 샘플 보기
+        function showSample() {
+            const sampleText = `[샘플 뉴스]
+제목: 새로운 연구 결과 발표
+
+본문: 
+최근 XYZ 대학교 연구팀이 발표한 연구 결과에 따르면, ABC 현상이 기존 이론과는 다른 양상을 보인다고 밝혔습니다. 
+
+연구팀은 "지난 3년간 1,000명을 대상으로 진행한 실험 결과"라며 "통계적으로 유의미한 차이를 발견했다"고 설명했습니다.
+
+출처: OO일보, 2024년 1월 25일`;
+
+            alert(`입력 예시:\n\n${sampleText}\n\n이런 식으로 제목, 본문, 출처를 모두 포함해서 입력해주세요.`);
+            window.location.href = '/detect?tab=text';
+        }
+
+        // 내용 보완하기
+        function improveInput() {
+            const tips = `더 나은 검증을 위한 팁:
+
+1. 구체적인 수치나 데이터 포함
+2. 인용문이나 출처 명시
+3. 전체 맥락과 배경 정보 제공
+4. 객관적 사실과 주관적 의견 구분
+5. 이미지나 동영상이 있다면 설명 추가`;
+
+            alert(tips);
+            window.location.href = '/detect?improve=true';
+        }
+
+        // 다른 내용으로 시도
+        function tryDifferentContent() {
+            window.location.href = '/detect?clear=true';
+        }
+
+        // 연결 재시도
+        function retryConnection() {
+            if (retryCount >= maxRetries) {
+                alert('최대 재시도 횟수를 초과했습니다. 잠시 후 다시 시도해주세요.');
+                return;
+            }
+
+            retryCount++;
+            updateRetryCounter();
+
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<span>🔄</span> 재시도 중...';
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<span>🔄</span> 연결 재시도';
+                
+                // 시뮬레이션: 랜덤하게 성공/실패
+                if (Math.random() > 0.3) {
+                    alert('연결에 성공했습니다!');
+                    window.location.href = '/detect';
+                } else {
+                    alert('연결에 실패했습니다. 다시 시도해주세요.');
+                }
+            }, 3000);
+        }
+
+        // 재시도 카운터 업데이트
+        function updateRetryCounter() {
+            const counterElement = document.getElementById('retryCount');
+            if (counterElement) {
+                counterElement.textContent = retryCount;
+            }
+        }
+
+        // 서비스 상태 확인
+        function checkStatus() {
+            alert('VeriCheck 서비스 상태:\n\n✅ 웹사이트: 정상\n✅ API 서버: 정상\n⚠️ 분석 엔진: 일부 지연\n✅ 데이터베이스: 정상\n\n현재 평균 응답시간: 2.3초');
+        }
+
+        // 문제 신고
+        function reportIssue() {
+            const issueData = {
+                timestamp: new Date().toISOString(),
+                userAgent: navigator.userAgent,
+                url: window.location.href,
+                errorType: 'server_error'
+            };
+
+            alert(`문제가 신고되었습니다.\n\n신고 ID: #${Date.now()}\n\n개발팀에서 빠르게 확인하고 해결하겠습니다.`);
+            
+            // 실제로는 서버에 에러 리포트 전송
+            console.log('Error report:', issueData);
+        }
+
+        // URL 파라미터로 에러 타입 결정
+        function getErrorTypeFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const errorType = urlParams.get('error');
+            
+            if (errorType && ['extraction', 'empty', 'no-results', 'network', 'server'].includes(errorType)) {
+                return errorType;
+            }
+            return 'extraction'; // 기본값
+        }
+
+        // 페이지 로드 시 적절한 에러 표시
+        window.addEventListener('load', function() {
+            const errorType = getErrorTypeFromUrl();
+            document.getElementById('errorTypeSelector').value = errorType;
+            showError(errorType);
+        });
+    </script>
+</body>
+</html>

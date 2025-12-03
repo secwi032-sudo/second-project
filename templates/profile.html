@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프로필</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            text-decoration: none;
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+
+        /* 프로필 카드 */
+        .profile-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 110px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-img-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+        }
+
+        .profile-img-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            animation: gradientRotate 3s ease-in-out infinite;
+        }
+
+        @keyframes gradientRotate {
+            0%, 100% { 
+                background: linear-gradient(135deg, #667eea, #764ba2);
+            }
+            50% { 
+                background: linear-gradient(135deg, #764ba2, #667eea);
+            }
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #f0f4f8;
+            position: relative;
+        }
+
+        .profile-img-placeholder {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e1e8ed, #f0f4f8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .profile-img-placeholder svg {
+            width: 50px;
+            height: 50px;
+            fill: #999;
+        }
+
+        .profile-status {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            background: #28a745;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(40, 167, 69, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 2px 8px rgba(40, 167, 69, 0.4);
+            }
+            50% {
+                box-shadow: 0 2px 16px rgba(40, 167, 69, 0.6);
+            }
+            100% {
+                box-shadow: 0 2px 8px rgba(40, 167, 69, 0.4);
+            }
+        }
+
+        .edit-profile-img {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 32px;
+            height: 32px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e1e8ed;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .edit-profile-img:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .edit-profile-img svg {
+            width: 16px;
+            height: 16px;
+            fill: #667eea;
+            transition: fill 0.3s ease;
+        }
+
+        .edit-profile-img:hover svg {
+            fill: white;
+        }
+
+        .profile-img-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .profile-img-loading.active {
+            display: flex;
+        }
+
+        .profile-img-spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f0f4f8;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .profile-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .profile-username {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .profile-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+            padding: 20px 0;
+            border-top: 1px solid #e1e8ed;
+            border-bottom: 1px solid #e1e8ed;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        .profile-info {
+            margin-top: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-item svg {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            fill: #999;
+        }
+
+        .edit-profile-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .edit-profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        /* 최근 활동 섹션 */
+        .activity-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.6s ease-out 0.2s both;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            color: #333;
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .view-more-btn {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .view-more-btn:hover {
+            background: #f0f4ff;
+            color: #5a6fd8;
+        }
+
+        /* 간단한 활동 카드 */
+        .activity-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .activity-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #e1e8ed;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .activity-card:hover {
+            background: #f0f4ff;
+            border-left-color: #667eea;
+            transform: translateX(3px);
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .activity-type {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            background: white;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            gap: 4px;
+        }
+
+        .activity-type.url {
+            color: #667eea;
+            border: 1px solid #d0dbf0;
+        }
+
+        .activity-type.text {
+            color: #764ba2;
+            border: 1px solid #e0d4f0;
+        }
+
+        .activity-date {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .activity-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        .activity-result {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .result-badge.real {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .result-badge.fake {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .result-badge.uncertain {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confidence-score {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            font-size: 11px;
+        }
+
+        .confidence-bar {
+            width: 40px;
+            height: 3px;
+            background: #e1e8ed;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        /* 빈 상태 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .empty-desc {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 20px 15px;
+            }
+
+            .profile-card {
+                position: static;
+                margin-bottom: 20px;
+            }
+
+            .navbar-content {
+                padding: 0 15px;
+            }
+
+            .nav-links {
+                gap: 20px;
+            }
+
+            .profile-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo"></a>
+            <div class="nav-links">
+                <a href="/detect">뉴스 검증</a>
+                <a href="/profile" class="active">프로필</a>
+                <a href="/history">검증 기록</a>
+                <a href="/logout">로그아웃</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 프로필 카드 -->
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-img-container">
+                    <div class="profile-img-wrapper">
+                        <img src="" alt="프로필 사진" class="profile-img" id="profileImg" style="display: none;">
+                        <div class="profile-img-placeholder" id="profilePlaceholder">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                        </div>
+                        <div class="profile-img-loading" id="profileLoading">
+                            <div class="profile-img-spinner"></div>
+                        </div>
+                    </div>
+                    <div class="profile-status" title="온라인"></div>
+                    <label for="profileImgInput" class="edit-profile-img" title="프로필 사진 변경">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                        </svg>
+                    </label>
+                    <input type="file" id="profileImgInput" accept="image/*" style="display: none;">
+                </div>
+                <h2 class="profile-name" id="userName">홍길동</h2>
+                <p class="profile-username">@honggildong</p>
+                <span class="profile-badge">프리미엄 사용자</span>
+            </div>
+
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalVerifications">152</div>
+                    <div class="stat-label">총 검증</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="accuracy">94%</div>
+                    <div class="stat-label">정확도</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="memberDays">30</div>
+                    <div class="stat-label">가입일수</div>
+                </div>
+            </div>
+
+            <div class="profile-info">
+                <div class="info-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                    </svg>
+                    <span id="userEmail">hong@example.com</span>
+                </div>
+                <div class="info-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/>
+                    </svg>
+                    <span id="joinDate">2024년 12월 가입</span>
+                </div>
+                <div class="info-item">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                    </svg>
+                    <span>대한민국</span>
+                </div>
+            </div>
+
+            <button class="edit-profile-btn">프로필 편집</button>
+        </div>
+
+        <!-- 최근 활동 섹션 -->
+        <div class="activity-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span>🕒</span>
+                    최근 검증 활동
+                </h2>
+                <a href="/history" class="view-more-btn">더 보기</a>
+            </div>
+
+            <div class="activity-list" id="activityList">
+                <!-- 최근 활동 카드 1 -->
+                <div class="activity-card" onclick="viewResult('item1')">
+                    <div class="activity-header">
+                        <span class="activity-type url">
+                            🔗 URL 검증
+                        </span>
+                        <span class="activity-date">2025년 1월 15일</span>
+                    </div>
+                    <h3 class="activity-title">정부, 새로운 경제 부양책 발표 예정</h3>
+                    <div class="activity-result">
+                        <span class="result-badge real">진짜 뉴스</span>
+                        <div class="confidence-score">
+                            <span>신뢰도</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 92%"></div>
+                            </div>
+                            <span>92%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 최근 활동 카드 2 -->
+                <div class="activity-card" onclick="viewResult('item2')">
+                    <div class="activity-header">
+                        <span class="activity-type text">
+                            📝 텍스트 검증
+                        </span>
+                        <span class="activity-date">2025년 1월 14일</span>
+                    </div>
+                    <h3 class="activity-title">유명 연예인 A씨, 극비 결혼설 확산</h3>
+                    <div class="activity-result">
+                        <span class="result-badge fake">가짜 뉴스</span>
+                        <div class="confidence-score">
+                            <span>신뢰도</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 85%"></div>
+                            </div>
+                            <span>85%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 최근 활동 카드 3 -->
+                <div class="activity-card" onclick="viewResult('item3')">
+                    <div class="activity-header">
+                        <span class="activity-type url">
+                            🔗 URL 검증
+                        </span>
+                        <span class="activity-date">2025년 1월 13일</span>
+                    </div>
+                    <h3 class="activity-title">AI 기술 발전으로 새로운 일자리 창출 전망</h3>
+                    <div class="activity-result">
+                        <span class="result-badge uncertain">판단 보류</span>
+                        <div class="confidence-score">
+                            <span>신뢰도</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 65%"></div>
+                            </div>
+                            <span>65%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 빈 상태 (검증 기록이 없을 때) -->
+            <div class="empty-state" style="display: none;">
+                <div class="empty-icon">📊</div>
+                <h3 class="empty-title">아직 검증 기록이 없습니다</h3>
+                <p class="empty-desc">첫 번째 뉴스 검증을 시작해보세요!</p>
+                <a href="/detect" class="start-btn">
+                    <span>🔍</span>
+                    검증 시작하기
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 프로필 이미지 업로드
+        document.getElementById('profileImgInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                // 로딩 표시
+                document.getElementById('profileLoading').classList.add('active');
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('profileImg');
+                    const placeholder = document.getElementById('profilePlaceholder');
+                    
+                    img.src = e.target.result;
+                    img.onload = function() {
+                        // 이미지 로드 완료
+                        setTimeout(() => {
+                            document.getElementById('profileLoading').classList.remove('active');
+                            img.style.display = 'block';
+                            placeholder.style.display = 'none';
+                        }, 500);
+                    };
+                    
+                    // 서버로 이미지 업로드
+                    uploadProfileImage(file);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 프로필 편집 버튼
+        document.querySelector('.edit-profile-btn').addEventListener('click', function() {
+            // 프로필 편집 페이지로 이동 또는 모달 열기
+            window.location.href = '/profile/edit';
+        });
+
+        // 활동 카드 클릭 이벤트
+        function viewResult(itemId) {
+            // 검증 결과 상세 페이지로 이동
+            window.location.href = `/result/${itemId}`;
+        }
+
+        // 서버에서 사용자 데이터 불러오기
+        async function loadUserProfile() {
+            try {
+                const response = await fetch('/api/profile');
+                const data = await response.json();
+                
+                if (!data.ok) {
+                    console.error('프로필 로드 실패:', data.error);
+                    return;
+                }
+                
+                // 사용자 기본 정보 업데이트
+                document.getElementById('userName').textContent = data.user_info.full_name;
+                document.getElementById('userEmail').textContent = data.user_info.email;
+                document.getElementById('joinDate').textContent = data.user_info.join_date + ' 가입';
+                
+                // 통계 정보 업데이트
+                document.getElementById('totalVerifications').textContent = data.stats.total_verifications;
+                document.getElementById('accuracy').textContent = data.stats.avg_trust_score + '%';
+                document.getElementById('memberDays').textContent = data.stats.member_days;
+                
+                // 최근 활동 렌더링
+                renderActivityCards(data.recent_activity);
+                
+            } catch (error) {
+                console.error('프로필 로드 실패:', error);
+                showEmptyState();
+            }
+        }
+
+        // 활동 카드 렌더링
+        function renderActivityCards(activities) {
+            const container = document.getElementById('activityList');
+            
+            if (!activities || activities.length === 0) {
+                showEmptyState();
+                return;
+            }
+            
+            // 기존 카드들 제거 (더미 데이터)
+            container.innerHTML = '';
+            
+            activities.forEach((activity, index) => {
+                const card = document.createElement('div');
+                card.className = 'activity-card';
+                card.onclick = () => viewResult(activity.id);
+                
+                // 타입별 아이콘과 텍스트
+                const typeIcon = activity.type === 'url' ? '🔗' : '📝';
+                const typeText = activity.type === 'url' ? 'URL 검증' : '텍스트 검증';
+                
+                // 날짜 포맷팅
+                const date = new Date(activity.date).toLocaleDateString('ko-KR');
+                
+                card.innerHTML = `
+                    <div class="activity-header">
+                        <span class="activity-type ${activity.type}">
+                            ${typeIcon} ${typeText}
+                        </span>
+                        <span class="activity-date">${date}</span>
+                    </div>
+                    <h3 class="activity-title">${activity.title}</h3>
+                    <div class="activity-result">
+                        <span class="result-badge ${activity.result_badge}">${activity.result_text}</span>
+                        <div class="confidence-score">
+                            <span>신뢰도</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${activity.trust_score}%"></div>
+                            </div>
+                            <span>${activity.trust_score}%</span>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        // 빈 상태 표시
+        function showEmptyState() {
+            const container = document.getElementById('activityList');
+            container.style.display = 'none';
+            document.querySelector('.empty-state').style.display = 'block';
+        }
+
+        // 프로필 이미지 업로드
+        async function uploadProfileImage(file) {
+            const formData = new FormData();
+            formData.append('profile_image', file);
+
+            try {
+                const response = await fetch('/api/profile/image', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    console.log('프로필 이미지 업로드 성공');
+                }
+            } catch (error) {
+                console.error('프로필 이미지 업로드 실패:', error);
+            }
+        }
+
+        // 페이지 로드 시 데이터 불러오기
+        window.addEventListener('load', function() {
+            loadUserProfile(); // 주석 제거하여 실제로 실행
+        });
+    </script>
+</body>
+</html>

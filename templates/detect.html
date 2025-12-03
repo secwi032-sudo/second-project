@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>뉴스 검증 - </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            text-decoration: none;
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            color: #333;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 200px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            line-height: 1.6;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea::placeholder {
+            color: #aaa;
+            line-height: 1.6;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff33;
+            border-top: 2px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            animation: slideUp 0.6s ease-out 0.2s both;
+        }
+
+        .sidebar-title {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .error-message {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .input-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 5px;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .tab-button.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 사이드바 컴포넌트 스타일 */
+        .loading-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f0f0f0;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* 실시간 뉴스 아이템 */
+        .recent-news-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .recent-news-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .recent-news-item:hover {
+            background: #f8f9fa;
+            margin: 0 -15px;
+            padding-left: 15px;
+            padding-right: 15px;
+            border-radius: 8px;
+        }
+
+        .recent-news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .recent-news-tag {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .recent-news-tag.reliable {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .recent-news-tag.suspicious {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .recent-news-tag.unreliable {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .recent-news-time {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .recent-news-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* 트렌딩 키워드 */
+        .keywords-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .keyword-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            background: #f0f4ff;
+            color: #667eea;
+            border: 1px solid #d0dbf0;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .keyword-tag:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .keyword-tag.hot {
+            background: #fff3cd;
+            color: #856404;
+            border-color: #ffeaa7;
+        }
+
+        .keyword-tag.hot:hover {
+            background: #856404;
+            color: white;
+        }
+
+        .keyword-count {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 1px 4px;
+            border-radius: 8px;
+            font-size: 10px;
+        }
+
+        /* 오늘의 현황 */
+        .daily-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .today-summary {
+            margin-top: 15px;
+            padding: 12px;
+            background: linear-gradient(135deg, #f0f4ff, #fff);
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+        }
+
+        .today-summary-text {
+            font-size: 12px;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px 15px;
+            }
+
+            .main-content {
+                padding: 25px 20px;
+            }
+
+            .sidebar {
+                order: -1;
+            }
+
+            .navbar-content {
+                padding: 0 15px;
+            }
+
+            .nav-links {
+                gap: 20px;
+            }
+
+            .page-header h1 {
+                font-size: 24px;
+            }
+
+            .analyze-btn {
+                font-size: 16px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo"></a>
+            <div class="nav-links">
+                <a href="/detect" class="active">뉴스 검증</a>
+                <a href="/profile">프로필</a>
+                <a href="/history">검증 기록</a>
+                <a href="/logout">로그아웃</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <main class="main-content">
+            <div class="page-header">
+                <h1>🔍 뉴스 신뢰도 검증</h1>
+                <p>의심스러운 뉴스나 정보의 진위를 빠르게 검증해보세요</p>
+            </div>
+
+            <div class="error-message" id="errorMessage">
+                뉴스 링크 또는 본문 내용을 입력해주세요.
+            </div>
+
+            <form id="detectForm">
+                <div class="input-tabs">
+                    <button type="button" class="tab-button active" data-tab="url">🔗 링크로 검증</button>
+                    <button type="button" class="tab-button" data-tab="text">📝 텍스트로 검증</button>
+                </div>
+
+                <div class="tab-content active" id="url-tab">
+                    <div class="input-section">
+                        <div class="section-title">
+                            <span class="section-icon">🔗</span>
+                            뉴스 링크 입력
+                        </div>
+                        <div class="form-group">
+                            <label for="newsUrl">뉴스 URL</label>
+                            <input type="url" id="newsUrl" name="newsUrl"
+                                placeholder="https://news.naver.com/main/read.nhn?mode=...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="text-tab">
+                    <div class="input-section">
+                        <div class="section-title">
+                            <span class="section-icon">📝</span>
+                            뉴스 본문 입력
+                        </div>
+                        <div class="form-group">
+                            <label for="newsText">뉴스 내용</label>
+                            <textarea id="newsText" name="newsText" placeholder="검증하고 싶은 뉴스나 정보의 전체 내용을 입력해주세요.
+
+예시:
+- 뉴스 기사의 헤드라인과 본문
+- SNS에서 확산되는 루머나 정보
+- 의심스러운 주장이나 통계 자료
+
+더 많은 정보를 제공할수록 정확한 검증 결과를 얻을 수 있습니다." maxlength="5000"></textarea>
+                            <div class="char-count">
+                                <span id="charCount">0</span> / 5,000자
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="analyze-btn" id="analyzeBtn">
+                    <span class="loading" id="loading"></span>
+                    <span id="btnText">신뢰도 판별 시작</span>
+                </button>
+            </form>
+        </main>
+
+        <aside class="sidebar">
+            <!-- 실시간 검증 뉴스 -->
+            <div class="sidebar-card">
+                <div class="sidebar-title">
+                    <span>🔥</span>
+                    실시간 검증 뉴스
+                </div>
+                <div id="recentVerifications">
+                    <div class="loading-placeholder">
+                        <div class="loading-spinner"></div>
+                        <span>로딩 중...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 트렌딩 키워드 -->
+            <div class="sidebar-card">
+                <div class="sidebar-title">
+                    <span>📈</span>
+                    트렌딩 키워드
+                </div>
+                <div id="trendingKeywords">
+                    <div class="loading-placeholder">
+                        <div class="loading-spinner"></div>
+                        <span>로딩 중...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 오늘의 현황 -->
+            <div class="sidebar-card">
+                <div class="sidebar-title">
+                    <span>📊</span>
+                    오늘의 현황
+                </div>
+                <div id="dailyStats">
+                    <div class="loading-placeholder">
+                        <div class="loading-spinner"></div>
+                        <span>로딩 중...</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // 페이지 로드 시 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSidebarData();
+            initializeForm();
+        });
+
+        const detectForm = document.getElementById('detectForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const btnText = document.getElementById('btnText');
+        const newsUrlInput = document.getElementById('newsUrl');
+        const newsTextInput = document.getElementById('newsText');
+        const charCount = document.getElementById('charCount');
+
+        // 폼 초기화
+        function initializeForm() {
+            // 탭 전환 기능
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetTab = button.dataset.tab;
+
+                    // 모든 탭 버튼과 컨텐츠 비활성화
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+
+                    // 선택된 탭 활성화
+                    button.classList.add('active');
+                    document.getElementById(targetTab + '-tab').classList.add('active');
+
+                    // 에러 메시지 숨김
+                    hideError();
+                });
+            });
+
+            // 글자 수 카운터
+            newsTextInput.addEventListener('input', function () {
+                const currentLength = this.value.length;
+                charCount.textContent = currentLength.toLocaleString();
+
+                if (currentLength > 4500) {
+                    charCount.style.color = '#dc3545';
+                } else if (currentLength > 4000) {
+                    charCount.style.color = '#fd7e14';
+                } else {
+                    charCount.style.color = '#666';
+                }
+
+                hideError();
+            });
+
+            // URL 입력 시 에러 메시지 숨김
+            newsUrlInput.addEventListener('input', hideError);
+
+            // 폼 제출 처리
+            detectForm.addEventListener('submit', handleFormSubmit);
+
+            // URL 입력 필드에 포커스
+            newsUrlInput.focus();
+        }
+
+        // 에러 메시지 함수
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+            errorMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hideError() {
+            errorMessage.classList.remove('show');
+        }
+
+        // 로딩 상태 설정
+        function setLoading(isLoading) {
+            if (isLoading) {
+                loading.style.display = 'inline-block';
+                btnText.textContent = '분석 중입니다...';
+                analyzeBtn.disabled = true;
+            } else {
+                loading.style.display = 'none';
+                btnText.textContent = '🧠 AI 진위판별 시작';
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        // 폼 제출 처리
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const currentTab = document.querySelector('.tab-button.active').dataset.tab;
+            const newsUrl = newsUrlInput.value.trim();
+            const newsText = newsTextInput.value.trim();
+
+            // 입력 검증
+            if (currentTab === 'url') {
+                if (!newsUrl) {
+                    showError('뉴스 링크를 입력해주세요.');
+                    newsUrlInput.focus();
+                    return;
+                }
+
+                // URL 형식 검증
+                try {
+                    new URL(newsUrl);
+                } catch {
+                    showError('올바른 URL 형식을 입력해주세요. (예: https://news.naver.com/...)');
+                    newsUrlInput.focus();
+                    return;
+                }
+            } else {
+                if (!newsText) {
+                    showError('검증할 뉴스 내용을 입력해주세요.');
+                    newsTextInput.focus();
+                    return;
+                }
+
+                if (newsText.length < 20) {
+                    showError('더 정확한 검증을 위해 20자 이상 입력해주세요.');
+                    newsTextInput.focus();
+                    return;
+                }
+            }
+
+            setLoading(true);
+            hideError();
+
+            // FormData 생성
+            const formData = new FormData();
+            formData.append('inputType', currentTab);
+            if (currentTab === 'url') {
+                formData.append('newsUrl', newsUrl);
+            } else {
+                formData.append('newsText', newsText);
+            }
+
+            // API 요청
+            fetch('/api/verify', { 
+                method: 'POST', 
+                body: formData 
+            })
+            .then(response => response.json())
+            .then(result => {
+                setLoading(false);
+                
+                if (!result.ok) {
+                    // 에러 처리
+                    let errorMsg = '분석 중 오류가 발생했습니다.';
+                    
+                    if (result.error === 'EXTRACTION_FAILED') {
+                        errorMsg = '뉴스 본문을 추출할 수 없습니다. 다른 링크를 시도해보거나 텍스트로 직접 입력해주세요.';
+                    } else if (result.error === 'UNAUTH') {
+                        errorMsg = '로그인이 필요합니다.';
+                        setTimeout(() => window.location.href = '/login', 2000);
+                    } else if (result.error) {
+                        errorMsg = result.error;
+                    }
+                    
+                    showError(errorMsg);
+                    return;
+                }
+                
+                // 성공 시 결과 페이지로 이동
+                window.location.href = `/result/${result.id}`;
+            })
+            .catch(error => {
+                setLoading(false);
+                console.error('API 요청 실패:', error);
+                showError('서버와의 연결에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
+            });
+        }
+
+        // 사이드바 데이터 로딩
+        async function loadSidebarData() {
+            try {
+                // 병렬로 모든 데이터 로딩
+                const [recentRes, keywordsRes, statsRes] = await Promise.all([
+                    fetch('/api/recent-verifications'),
+                    fetch('/api/trending-keywords'),
+                    fetch('/api/daily-stats')
+                ]);
+
+                const [recentData, keywordsData, statsData] = await Promise.all([
+                    recentRes.json(),
+                    keywordsRes.json(),
+                    statsRes.json()
+                ]);
+
+                if (recentData.ok) renderRecentVerifications(recentData.recent);
+                if (keywordsData.ok) renderTrendingKeywords(keywordsData.keywords);
+                if (statsData.ok) renderDailyStats(statsData.stats);
+
+            } catch (error) {
+                console.error('사이드바 데이터 로딩 실패:', error);
+                showLoadingError();
+            }
+        }
+
+        function renderRecentVerifications(recent) {
+            const container = document.getElementById('recentVerifications');
+            
+            if (!recent || recent.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: #999; font-size: 13px;">
+                        아직 검증 기록이 없습니다
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = recent.map(item => `
+                <div class="recent-news-item" onclick="viewRecentResult('${item.id}')">
+                    <div class="recent-news-header">
+                        <span class="recent-news-tag ${item.tag_class}">${item.tag}</span>
+                        <span class="recent-news-time">${item.time_ago}</span>
+                    </div>
+                    <div class="recent-news-title">${item.title}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderTrendingKeywords(keywords) {
+            const container = document.getElementById('trendingKeywords');
+            
+            if (!keywords || keywords.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: #999; font-size: 13px;">
+                        트렌딩 키워드가 없습니다
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="keywords-container">
+                    ${keywords.map(item => `
+                        <span class="keyword-tag ${item.trend}" onclick="searchKeyword('${item.keyword}')">
+                            ${item.keyword}
+                            <span class="keyword-count">${item.count}</span>
+                        </span>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderDailyStats(stats) {
+            const container = document.getElementById('dailyStats');
+            
+            container.innerHTML = `
+                <div class="daily-stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.today_total}</div>
+                        <div class="stat-label">오늘 검증</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.today_reliable}</div>
+                        <div class="stat-label">신뢰 가능</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.today_avg_score}%</div>
+                        <div class="stat-label">평균 신뢰도</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.total_all}</div>
+                        <div class="stat-label">전체 검증</div>
+                    </div>
+                </div>
+                <div class="today-summary">
+                    <div class="today-summary-text">
+                        ${stats.today_total > 0 
+                            ? `오늘 ${stats.today_total}건의 뉴스가 검증되었으며, 평균 신뢰도는 ${stats.today_avg_score}%입니다.`
+                            : '오늘은 아직 검증된 뉴스가 없습니다. 첫 번째 검증을 시작해보세요!'
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        function showLoadingError() {
+            ['recentVerifications', 'trendingKeywords', 'dailyStats'].forEach(id => {
+                document.getElementById(id).innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: #dc3545; font-size: 13px;">
+                        데이터 로딩 실패
+                    </div>
+                `;
+            });
+        }
+
+        function viewRecentResult(itemId) {
+            window.location.href = `/result/${itemId}`;
+        }
+
+        function searchKeyword(keyword) {
+            // 텍스트 탭으로 전환
+            document.querySelector('[data-tab="text"]').click();
+            
+            // 키워드를 텍스트 영역에 입력
+            const textArea = document.getElementById('newsText');
+            textArea.value = `"${keyword}" 관련 뉴스나 정보를 검증해주세요.`;
+            textArea.dispatchEvent(new Event('input'));
+            textArea.focus();
+        }
+    </script>
+</body>
+
+</html>
